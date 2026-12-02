@@ -22,7 +22,7 @@ It is designed for classroom use:
 3. Worker validates input:
    - `code` must be non-empty
    - `language` must be one of supported languages
-   - `code` size limit: 500 KB
+   - `code` size limit: 100 KB
 4. Worker generates a random snippet ID (7-char alphanumeric).
 5. Worker stores snippet in Cloudflare KV (`SNIPPETS`) with `expirationTtl` set to 30 days.
 6. Worker returns:

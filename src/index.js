@@ -41,7 +41,7 @@ export default {
       return new Response('Not found', { status: 404 });
     } catch (err) {
       console.error('Worker error:', err);
-      return new Response(`Server error: ${err.message}`, { status: 500 });
+      return new Response('Something went wrong. Try again.', { status: 500 });
     }
   },
 };
@@ -64,8 +64,8 @@ async function handleCreate(request, env, url) {
   if (!LANG_META[language]) {
     return jsonRes({ error: `language must be one of: ${Object.keys(LANG_META).join(', ')}` }, 400);
   }
-  if (code.length > 500_000) {
-    return jsonRes({ error: 'Snippet too large (max 500 KB)' }, 413);
+  if (code.length > 100_000) {
+    return jsonRes({ error: 'Snippet too large (max 100 KB)' }, 413);
   }
 
   const id      = generateId();
