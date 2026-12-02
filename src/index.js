@@ -122,7 +122,15 @@ function jsonRes(data, status = 200) {
 
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16';
 
-/** Returns link + script tags for CodeMirror + required language modes */
+const FONTS = `
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+  <meta name="theme-color" content="#EEF1F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0C1117" media="(prefers-color-scheme: dark)">`;
+
+/** Returns link + script tags for CodeMirror + required language modes.
+ *  The editor colours come from our own tokens (see css()), so no CodeMirror theme file is loaded. */
 function cmAssets(languages) {
   const modeFiles   = [...new Set(languages.map(l => LANG_META[l]?.cdnFile).filter(Boolean))];
   const modeScripts = modeFiles
@@ -130,185 +138,213 @@ function cmAssets(languages) {
     .join('\n');
   return `
   <link rel="stylesheet" href="${CDN}/codemirror.min.css">
-  <link rel="stylesheet" href="${CDN}/theme/dracula.min.css">
   <script src="${CDN}/codemirror.min.js"><\/script>
 ${modeScripts}`;
 }
 
-/** CSS with custom properties for dark (default) and light themes */
+/** Brand tokens: cool drafting paper, hairline rules, mono legends, one vermilion accent. */
 function css() {
   return `
     :root {
-      --bg:                  #0d1117;
-      --surface:             #161b22;
-      --border:              #30363d;
-      --text:                #e6edf3;
-      --text-muted:          #7d8590;
-      --accent:              #58a6ff;
-      --green:               #238636;
-      --green-hover:         #2ea043;
-      --btn-secondary-bg:    #21262d;
-      --btn-secondary-hover: #30363d;
-      --notice-bg:           #1c2128;
-      --notice-accent:       #d29922;
-      --notice-text:         #9e8a6c;
-      --url-border:          #238636;
-      --badge-bg:            #1f3a5f;
-      --badge-text:          #58a6ff;
-      --badge-border:        #1f4f8f;
+      --bg:#EEF1F4; --surface:#F8FAFB; --surface-2:#E4E9EE;
+      --ink:#0F151C; --ink-2:#495768; --ink-3:#7E8B9B;
+      --rule:#CBD4DD; --rule-soft:#DDE4EA;
+      --accent:#C2381B; --on-accent:#FFFFFF; --ok:#2E6F4E;
+      --font-display:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+      --font-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+      --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+      --maxw:1080px; --gutter:20px; --nav-h:58px;
     }
-    [data-theme="light"] {
-      --bg:                  #f6f8fa;
-      --surface:             #ffffff;
-      --border:              #d0d7de;
-      --text:                #24292f;
-      --text-muted:          #57606a;
-      --accent:              #0969da;
-      --green:               #2da44e;
-      --green-hover:         #2c974b;
-      --btn-secondary-bg:    #f6f8fa;
-      --btn-secondary-hover: #eaeef2;
-      --notice-bg:           #fff8c5;
-      --notice-accent:       #9a6700;
-      --notice-text:         #7d4e00;
-      --url-border:          #2da44e;
-      --badge-bg:            #ddf4ff;
-      --badge-text:          #0969da;
-      --badge-border:        #54aeff;
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg:#0C1117; --surface:#141B23; --surface-2:#1C242E;
+        --ink:#E3EAF2; --ink-2:#9FADBD; --ink-3:#6B7A8B;
+        --rule:#27313C; --rule-soft:#1D2630;
+        --accent:#F2714E; --on-accent:#190D09; --ok:#5FBF8C;
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg:#0C1117; --surface:#141B23; --surface-2:#1C242E;
+      --ink:#E3EAF2; --ink-2:#9FADBD; --ink-3:#6B7A8B;
+      --rule:#27313C; --rule-soft:#1D2630;
+      --accent:#F2714E; --on-accent:#190D09; --ok:#5FBF8C;
+      color-scheme: dark;
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    [id] { scroll-margin-top: calc(var(--nav-h) + 16px); }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      transition: background 0.2s, color 0.2s;
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+      -webkit-font-smoothing: antialiased; overflow-x: hidden;
+      min-height: 100vh; display: flex; flex-direction: column;
     }
+    h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.022em; line-height: 1.14; margin: 0; text-wrap: balance; }
+    p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    ::selection { background: var(--accent); color: var(--on-accent); }
+    button, input, select { font: inherit; color: inherit; }
 
-    .header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+    .wrap {
+      max-width: var(--maxw); margin-inline: auto;
+      padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
     }
-    .header-logo  { font-size: 18px; font-weight: 700; color: var(--accent); text-decoration: none; }
-    .header-sub   { font-size: 13px; color: var(--text-muted); }
-    .header-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+    .legend { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+    .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
-    .container { max-width: 920px; margin: 28px auto; padding: 0 20px; }
-
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-    .card-header {
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: flex-end;
-      gap: 14px;
-      flex-wrap: wrap;
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 60; }
+    .site-head {
+      position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: saturate(1.4) blur(10px);
+      border-bottom: 1px solid var(--rule);
     }
+    .site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--nav-h); }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+    .brand .mark { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; border: 1px solid var(--ink); padding: 3px 6px; border-radius: 2px; }
+    .brand .host { font-family: var(--font-mono); font-size: 11px; font-weight: 400; letter-spacing: .06em; color: var(--ink-3); }
+    @media (max-width: 640px) { .brand .host { display: none; } }
+    .head-right { display: flex; align-items: center; gap: 10px; }
 
-    .form-group          { display: flex; flex-direction: column; gap: 5px; }
-    label                { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    input[type="text"],
-    select               { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 14px; padding: 7px 11px; outline: none; transition: border-color 0.15s; }
-    input[type="text"]:focus,
-    select:focus         { border-color: var(--accent); }
-    select option        { background: var(--surface); }
+    .theme-btn {
+      width: 34px; height: 34px; display: inline-grid; place-items: center; background: none;
+      border: 1px solid var(--rule); border-radius: 2px; color: var(--ink); cursor: pointer;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .theme-btn:hover { border-color: var(--ink); background: var(--surface); }
+    .theme-btn svg { width: 16px; height: 16px; }
+    .theme-btn .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-btn .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-btn .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-btn .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-btn .i-moon { display: none; }
+    }
 
     .btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600;
-      cursor: pointer; border: none; transition: opacity 0.15s, transform 0.1s; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .11em; text-transform: uppercase;
+      padding: 11px 16px; border-radius: 2px; background: none; cursor: pointer;
+      border: 1px solid var(--rule); color: var(--ink);
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
     }
-    .btn:active          { transform: scale(0.97); }
-    .btn-primary         { background: var(--green); color: #fff; }
-    .btn-primary:hover   { background: var(--green-hover); }
-    .btn-secondary       { background: var(--btn-secondary-bg); color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover { background: var(--btn-secondary-hover); }
-    .btn:disabled        { opacity: 0.5; cursor: not-allowed; }
+    .btn:hover:not(:disabled) { border-color: var(--ink); background: var(--surface); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); filter: brightness(1.08); }
 
+    main.wrap { flex: 1; padding-block: clamp(32px, 5vw, 60px); width: 100%; }
+    .sec-head { display: flex; align-items: baseline; gap: 14px; padding-bottom: 14px; margin-bottom: 22px; border-bottom: 1px solid var(--rule); }
+    .sec-head h1, .sec-head h2 { font-size: clamp(22px, 3.4vw, 34px); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .sec-head .idx { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--accent); letter-spacing: .08em; }
+    .sec-head .aside { font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+    @media (max-width: 560px) { .sec-head .aside { display: none; } }
+
+    .lede { color: var(--ink-2); max-width: 60ch; margin-bottom: 26px; }
+
+    .fields { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding-bottom: 20px; }
+    .form-group { display: flex; flex-direction: column; gap: 7px; }
+    label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .11em; text-transform: uppercase; color: var(--ink-3); }
+    input[type="text"], select {
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 2px;
+      font-size: 15px; padding: 9px 11px; min-width: 0; transition: border-color .15s ease;
+    }
+    input[type="text"]:focus, select:focus { outline: none; border-color: var(--ink); }
+    input[type="text"]:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    select option { background: var(--surface); color: var(--ink); }
+
+    .editor-box { border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
     .CodeMirror {
-      height: 460px !important;
-      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
-      font-size: 14px;
-      line-height: 1.65;
+      height: 460px !important; background: var(--surface); color: var(--ink);
+      font-family: var(--font-mono); font-size: 13.5px; line-height: 1.65; font-variant-numeric: tabular-nums;
     }
+    @media (max-width: 640px) { .CodeMirror { height: 380px !important; font-size: 13px; } }
+    .CodeMirror-gutters { background: var(--surface-2); border-right: 1px solid var(--rule); }
+    .CodeMirror-linenumber { color: var(--ink-3); }
+    .CodeMirror-cursor { border-left: 2px solid var(--accent); }
+    .CodeMirror-selected, .CodeMirror-focused .CodeMirror-selected { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+    .CodeMirror-activeline-background { background: var(--surface-2); }
+    .cm-s-default .cm-keyword, .cm-s-default .cm-builtin { color: var(--ink); font-weight: 600; }
+    .cm-s-default .cm-comment { color: var(--ink-3); font-style: italic; }
+    .cm-s-default .cm-string, .cm-s-default .cm-string-2 { color: var(--ink-2); }
+    .cm-s-default .cm-number, .cm-s-default .cm-atom { color: var(--accent); }
+    .cm-s-default .cm-def, .cm-s-default .cm-variable-2, .cm-s-default .cm-variable-3, .cm-s-default .cm-type { color: var(--ink); }
+    .cm-s-default .cm-operator, .cm-s-default .cm-meta, .cm-s-default .cm-bracket { color: var(--ink-2); }
+    .CodeMirror-matchingbracket { color: var(--ink) !important; outline: 1px solid var(--ink-3); }
 
-    .badge {
-      display: inline-flex; align-items: center;
-      padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
-      background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border);
-    }
+    .actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 20px; }
+    .msg { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; color: var(--accent); }
 
-    .notice {
-      background: var(--notice-bg); border: 1px solid var(--border);
-      border-left: 3px solid var(--notice-accent); border-radius: 0 6px 6px 0;
-      padding: 10px 14px; font-size: 13px; color: var(--notice-text); margin-bottom: 20px;
-    }
-
-    .url-box {
-      display: none;
-      background: var(--bg); border: 1px solid var(--url-border); border-radius: 8px;
-      padding: 14px 18px; margin-top: 16px; gap: 12px; align-items: center; flex-wrap: wrap;
-    }
+    .url-box { display: none; margin-top: 26px; border-top: 1px solid var(--rule); padding-top: 20px; gap: 14px; align-items: center; flex-wrap: wrap; }
     .url-box.visible { display: flex; }
-    .url-box a       { color: var(--accent); font-family: monospace; font-size: 14px; word-break: break-all; flex: 1; }
+    .url-box .legend { color: var(--ok); }
+    .url-box a { font-family: var(--font-mono); font-size: 14px; word-break: break-all; flex: 1; min-width: 200px; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 
-    .spinner {
-      display: none; width: 15px; height: 15px;
-      border: 2px solid var(--border); border-top-color: var(--accent);
-      border-radius: 50%; animation: spin 0.7s linear infinite;
-    }
+    .spinner { display: none; width: 12px; height: 12px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
 
-    .footer { text-align: center; padding: 20px; font-size: 12px; color: var(--text-muted); }
-    .footer a { color: var(--accent); text-decoration: none; }
+    .specs { display: flex; flex-wrap: wrap; gap: 0 36px; margin-bottom: 22px; }
+    .spec { display: flex; flex-direction: column; gap: 4px; padding-block: 4px; }
+    .spec .k { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .11em; text-transform: uppercase; color: var(--ink-3); }
+    .spec .v { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; }
 
-    .centered { text-align: center; padding-top: 80px; }
-    .centered .icon { font-size: 48px; margin-bottom: 16px; }
-    .centered h1 { font-size: 22px; margin-bottom: 8px; }
-    .centered p  { color: var(--text-muted); margin-bottom: 24px; }
+    .foot { border-top: 1px solid var(--rule); padding-block: 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .foot a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+
+    .centered { max-width: 560px; }
+    .centered .lede { margin-bottom: 24px; }
   `;
+}
+
+const MOON = `<svg class="i-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z"/></svg>`;
+const SUN  = `<svg class="i-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1v1.6M8 13.4V15M15 8h-1.6M2.6 8H1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1M12.9 12.9l-1.1-1.1M4.2 4.2 3.1 3.1"/></svg>`;
+
+function header(env, extra = '') {
+  return `
+  <header class="site-head">
+    <div class="wrap">
+      <a href="/" class="brand"><span class="mark" aria-hidden="true">DSB</span><span>CodeShare</span>${env && env.SITE_DOMAIN ? `<span class="host">${escHtml(env.SITE_DOMAIN)}</span>` : ''}</a>
+      <div class="head-right">
+        ${extra}
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Switch colour theme" onclick="toggleTheme()">${MOON}${SUN}</button>
+      </div>
+    </div>
+  </header>`;
+}
+
+function footer(env) {
+  return `
+  <footer class="wrap foot">
+    <span class="legend">Built for DSA and DE classes</span>
+    <a class="legend" href="https://${escHtml(env.ROOT_DOMAIN)}">${escHtml(env.ROOT_DOMAIN)}</a>
+  </footer>`;
 }
 
 /**
- * Shared theme-toggle JS injected into every page.
- * Reads/writes localStorage 'theme', flips data-theme on <html>,
- * updates the toggle button label, and switches all CodeMirror instances
- * registered in window._editors.
+ * Theme toggle. The theme follows the system until the reader picks one; the pick is stored
+ * under the same 'theme' key the main site uses. CodeMirror is coloured by CSS variables,
+ * so nothing else needs to change when the theme flips.
  */
 function themeScript() {
   return `
-    (function () {
-      function cmTheme(t) { return t === 'light' ? 'default' : 'dracula'; }
-      function updateBtn(t) {
-        var b = document.getElementById('themeToggle');
-        if (b) b.textContent = t === 'dark' ? '☀ Light' : '☽ Dark';
-      }
-      window.toggleTheme = function () {
-        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('theme', next); } catch (e) {}
-        updateBtn(next);
-        (window._editors || []).forEach(function (ed) {
-          ed.setOption('theme', cmTheme(next));
-        });
-      };
-      var saved = 'dark';
-      try { saved = localStorage.getItem('theme') || 'dark'; } catch (e) {}
-      updateBtn(saved);
-    })();
+    window.toggleTheme = function () {
+      var root = document.documentElement;
+      var cur = root.getAttribute('data-theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    };
   `;
 }
 
-
-// Inline script for head — prevents flash of wrong theme before CSS loads
-const FOUC_GUARD = `<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'dark')}catch(e){}<\/script>`;
+// Inline script for head: applies a saved choice before first paint, otherwise defers to the system.
+const FOUC_GUARD = `<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}<\/script>`;
 
 // ─── Page templates ──────────────────────────────────────────
 
@@ -327,57 +363,53 @@ function createPage(env) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CodeShare — Share Code with Students</title>
+  <title>CodeShare | Share code with students</title>
+  <meta name="description" content="Paste code, pick a language, send the link. Snippets are deleted after 30 days.">
+  ${FONTS}
   ${FOUC_GUARD}
   ${cmAssets(allLangs)}
   <style>${css()}</style>
 </head>
 <body>
+  ${header(env)}
 
-  <header class="header">
-    <a href="/" class="header-logo">⟨/⟩ CodeShare</a>
-    <span class="header-sub"> &middot; ${env.SITE_DOMAIN}</span>
-    <div class="header-right">
-      <button class="btn btn-secondary" id="themeToggle" onclick="toggleTheme()">☀ Light</button>
+  <main class="wrap">
+    <div class="sec-head">
+      <span class="idx">01</span>
+      <h1>New snippet</h1>
+      <span class="aside num">Deleted after 30 days</span>
     </div>
-  </header>
+    <p class="lede">Paste the code, pick a language, share the link with the class.</p>
 
-  <main class="container">
-    <div class="notice">
-      ⚡ Snippets auto-delete after <strong>30 days</strong>. Paste code → pick language → click <strong>Share</strong> → send URL to students.
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div class="form-group" style="flex:1;min-width:220px;">
-          <label for="title">Snippet Title</label>
-          <input type="text" id="title" placeholder="e.g. BFS Solution — Session 12" maxlength="120" autocomplete="off">
-        </div>
-        <div class="form-group">
-          <label for="language">Language</label>
-          <select id="language">${options}</select>
-        </div>
-        <div class="form-group" style="justify-content:flex-end;">
-          <button class="btn btn-primary" id="shareBtn" onclick="shareSnippet()">
-            <span class="spinner" id="spinner"></span>
-            <span id="btnText">Share →</span>
-          </button>
-        </div>
+    <div class="fields">
+      <div class="form-group" style="flex:1;min-width:220px;">
+        <label for="title">Title</label>
+        <input type="text" id="title" placeholder="BFS solution, session 12" maxlength="120" autocomplete="off">
       </div>
-      <div id="editor"></div>
+      <div class="form-group">
+        <label for="language">Language</label>
+        <select id="language">${options}</select>
+      </div>
+    </div>
+
+    <div class="editor-box"><div id="editor"></div></div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="shareBtn" onclick="shareSnippet()">
+        <span class="spinner" id="spinner"></span>
+        <span id="btnText">Share</span>
+      </button>
+      <span class="msg" id="msg" role="alert"></span>
     </div>
 
     <div class="url-box" id="urlBox">
-      <span style="font-size:13px;color:#3fb950;font-weight:600;">✓ Snippet created!</span>
-      <a href="#" id="snippetLink" target="_blank">—</a>
-      <button class="btn btn-secondary" onclick="copyUrl(event)">Copy URL</button>
+      <span class="legend">Link ready</span>
+      <a href="#" id="snippetLink" target="_blank" rel="noopener">link</a>
+      <button class="btn" onclick="copyUrl(event)">Copy link</button>
     </div>
   </main>
 
-  <footer class="footer">
-    Built for DSA & DE classes &nbsp;·&nbsp;
-    <a href="https://${env.ROOT_DOMAIN}">${env.ROOT_DOMAIN}</a>
-  </footer>
+  ${footer(env)}
 
   <script>
     ${themeScript()}
@@ -386,7 +418,6 @@ function createPage(env) {
 
     const editor = CodeMirror(document.getElementById('editor'), {
       mode:           'text/x-java',
-      theme:          (function(){ try { return localStorage.getItem('theme') === 'light' ? 'default' : 'dracula'; } catch(e) { return 'dracula'; } })(),
       lineNumbers:    true,
       indentUnit:     4,
       tabSize:        4,
@@ -402,8 +433,10 @@ function createPage(env) {
     });
 
     async function shareSnippet() {
+      const msg  = document.getElementById('msg');
       const code = editor.getValue().trim();
-      if (!code) { alert('Please paste some code first.'); return; }
+      msg.textContent = '';
+      if (!code) { msg.textContent = 'Paste some code first.'; return; }
 
       const btn     = document.getElementById('shareBtn');
       const spinner = document.getElementById('spinner');
@@ -411,7 +444,7 @@ function createPage(env) {
 
       btn.disabled           = true;
       spinner.style.display  = 'block';
-      btnText.textContent    = 'Sharing…';
+      btnText.textContent    = 'Sharing';
 
       try {
         const res  = await fetch('/new', {
@@ -433,12 +466,13 @@ function createPage(env) {
         const urlBox = document.getElementById('urlBox');
         urlBox.classList.add('visible');
         urlBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        btnText.textContent = 'Shared ✓';
+        spinner.style.display = 'none';
+        btnText.textContent = 'Shared';
       } catch (err) {
-        alert('Failed to share: ' + err.message);
+        msg.textContent = 'Could not share: ' + err.message;
         btn.disabled          = false;
         spinner.style.display = 'none';
-        btnText.textContent   = 'Share →';
+        btnText.textContent   = 'Share';
       }
     }
 
@@ -446,11 +480,11 @@ function createPage(env) {
       const url = document.getElementById('snippetLink').href;
       navigator.clipboard.writeText(url).then(() => {
         const btn = event.target;
-        btn.textContent = 'Copied!';
-        setTimeout(() => btn.textContent = 'Copy URL', 2000);
+        btn.textContent = 'Copied';
+        setTimeout(() => btn.textContent = 'Copy link', 2000);
       });
     }
-  </script>
+  <\/script>
 
 </body>
 </html>`;
@@ -458,10 +492,11 @@ function createPage(env) {
 
 function viewPage(snippet, id, expiresStr, origin, env) {
   const lang     = LANG_META[snippet.language] || LANG_META.java;
-  const title    = snippet.title || 'Untitled Snippet';
+  const title    = snippet.title || 'Untitled snippet';
   const shareUrl = `${origin}/${id}`;
+  const lines    = snippet.code.split('\n').length;
   // Safely embed code as a JSON string (handles all special chars / XSS)
-  const codeJson = JSON.stringify(snippet.code);
+  const codeJson = JSON.stringify(snippet.code).replace(/</g, '\\u003c');
   const modeJson = JSON.stringify(lang.mode);
 
   return `<!DOCTYPE html>
@@ -469,49 +504,41 @@ function viewPage(snippet, id, expiresStr, origin, env) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${escHtml(title)} — CodeShare</title>
+  <title>${escHtml(title)} | CodeShare</title>
   <meta property="og:title"       content="${escHtml(title)}">
   <meta property="og:description" content="Code snippet shared via CodeShare">
+  ${FONTS}
   ${FOUC_GUARD}
   ${cmAssets([snippet.language])}
   <style>${css()}
-    /* Remove cursor on read-only editor */
     .CodeMirror-cursor { display: none !important; }
   </style>
 </head>
 <body>
+  ${header(env, '<a href="/" class="btn">New snippet</a>')}
 
-  <header class="header">
-    <a href="/" class="header-logo">⟨/⟩ CodeShare</a>
-    <span class="header-sub"> &middot; ${env.SITE_DOMAIN}</span>
-    <div class="header-right">
-      <button class="btn btn-secondary" id="themeToggle" onclick="toggleTheme()">☀ Light</button>
-      <a href="/" class="btn btn-secondary">+ New Snippet</a>
-    </div>
-  </header>
-
-  <main class="container">
-    <div class="notice">
-      ⏳ This snippet expires on <strong>${expiresStr}</strong>. Save the code locally before then.
+  <main class="wrap">
+    <div class="sec-head">
+      <span class="idx">${escHtml(lang.label)}</span>
+      <h1>${escHtml(title)}</h1>
     </div>
 
-    <div class="card">
-      <div class="card-header">
-        <div style="flex:1;">
-          <div style="font-size:18px;font-weight:700;color:var(--text);">${escHtml(title)}</div>
-        </div>
-        <span class="badge">${escHtml(lang.label)}</span>
-        <button class="btn btn-secondary" onclick="copyCode(event)">Copy Code</button>
-        <button class="btn btn-secondary" onclick="copyLink(event)">Copy Link</button>
-      </div>
-      <div id="viewer"></div>
+    <div class="specs">
+      <div class="spec"><span class="k">Language</span><span class="v">${escHtml(lang.label)}</span></div>
+      <div class="spec"><span class="k">Lines</span><span class="v">${lines}</span></div>
+      <div class="spec"><span class="k">Expires</span><span class="v">${escHtml(expiresStr)}</span></div>
+    </div>
+
+    <div class="editor-box"><div id="viewer"></div></div>
+
+    <div class="actions">
+      <button class="btn" onclick="copyCode(event)">Copy code</button>
+      <button class="btn" onclick="copyLink(event)">Copy link</button>
+      <span class="legend">Save the code locally before it expires</span>
     </div>
   </main>
 
-  <footer class="footer">
-    Built for DSA & DE classes &nbsp;·&nbsp;
-    <a href="https://${env.ROOT_DOMAIN}">${env.ROOT_DOMAIN}</a>
-  </footer>
+  ${footer(env)}
 
   <script>
     ${themeScript()}
@@ -522,29 +549,20 @@ function viewPage(snippet, id, expiresStr, origin, env) {
     const viewer = CodeMirror(document.getElementById('viewer'), {
       value:        code,
       mode:         ${modeJson},
-      theme:        (function(){ try { return localStorage.getItem('theme') === 'light' ? 'default' : 'dracula'; } catch(e) { return 'dracula'; } })(),
       lineNumbers:  true,
       readOnly:     true,
       lineWrapping: false,
     });
     window._editors = [viewer];
 
-    function copyCode(event) {
-      navigator.clipboard.writeText(code).then(() => {
-        const btn = event.target;
-        btn.textContent = 'Copied!';
-        setTimeout(() => btn.textContent = 'Copy Code', 2000);
-      });
+    function flash(event, label) {
+      const btn = event.target;
+      btn.textContent = 'Copied';
+      setTimeout(() => btn.textContent = label, 2000);
     }
-
-    function copyLink(event) {
-      navigator.clipboard.writeText(shareUrl).then(() => {
-        const btn = event.target;
-        btn.textContent = 'Copied!';
-        setTimeout(() => btn.textContent = 'Copy Link', 2000);
-      });
-    }
-  </script>
+    function copyCode(event) { navigator.clipboard.writeText(code).then(() => flash(event, 'Copy code')); }
+    function copyLink(event) { navigator.clipboard.writeText(shareUrl).then(() => flash(event, 'Copy link')); }
+  <\/script>
 
 </body>
 </html>`;
@@ -555,23 +573,25 @@ function notFoundPage(env) {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Snippet Not Found — CodeShare</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snippet not found | CodeShare</title>
+  ${FONTS}
   ${FOUC_GUARD}
   <style>${css()}</style>
 </head>
 <body>
-  <header class="header">
-    <a href="/" class="header-logo">⟨/⟩ CodeShare</a>
-    <div class="header-right">
-      <button class="btn btn-secondary" id="themeToggle" onclick="toggleTheme()">☀ Light</button>
+  ${header(env)}
+  <main class="wrap">
+    <div class="centered">
+      <div class="sec-head">
+        <span class="idx">404</span>
+        <h1>Snippet not found</h1>
+      </div>
+      <p class="lede">It may have expired, since snippets are deleted after 30 days, or the link is wrong.</p>
+      <a href="/" class="btn btn-primary">Create a new snippet</a>
     </div>
-  </header>
-  <main class="container centered">
-    <div class="icon">🔍</div>
-    <h1>Snippet Not Found</h1>
-    <p>This snippet may have expired (auto-deleted after 30 days) or the URL is incorrect.</p>
-    <a href="/" class="btn btn-primary">Create a New Snippet</a>
   </main>
+  ${footer(env)}
   <script>${themeScript()}<\/script>
 </body>
 </html>`;

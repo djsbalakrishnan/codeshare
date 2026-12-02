@@ -2,7 +2,7 @@
   "name": "codeshare",
   "version": "1.0.0",
   "private": true,
-  "description": "DSA CodeShare — paste + share code snippets for Scaler classes",
+  "description": "DSA CodeShare: paste + share code snippets for classes",
   "scripts": {
     "dev":    "wrangler dev",
     "deploy": "wrangler deploy"
