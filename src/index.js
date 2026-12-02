@@ -122,7 +122,13 @@ function jsonRes(data, status = 200) {
 
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16';
 
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><style>
+    .bg{fill:#EEF1F4}.ink{stroke:#0F151C}.bar{fill:#C2381B}
+    @media (prefers-color-scheme:dark){.bg{fill:#0C1117}.ink{stroke:#E3EAF2}.bar{fill:#F2714E}}
+  </style><rect class="bg ink" x="2" y="2" width="60" height="60" rx="3" fill="none" stroke-width="3"/><g class="ink" fill="none" stroke-width="3.4" stroke-linejoin="miter"><path transform="translate(8.5 0)" d="M0 23h4a9 9 0 0 1 0 18h-4z"/><path transform="translate(25.5 0)" d="M13 23H0V32H13V41H0"/><path transform="translate(42.5 0)" d="M0 23H8Q12 23 12 27.5Q12 32 8 32H0M8 32Q13 32 13 36.5Q13 41 8 41H0V23"/></g><rect class="bar" x="8.5" y="48" width="47" height="3"/></svg>`;
+
 const FONTS = `
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(FAVICON)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
